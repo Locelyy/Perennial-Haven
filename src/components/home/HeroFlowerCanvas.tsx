@@ -925,7 +925,7 @@ export function HeroFlowerCanvas({ modelSrc }: HeroFlowerCanvasProps) {
         container.appendChild(renderer.domElement);
 
         // Warm botanical lighting rig
-        const hemiLight = new THREE.HemisphereLight(0xfffaf2, 0xc3d3b5, 1.15);
+        const hemiLight = new THREE.HemisphereLight(0xfffaf6, 0xd9d0cc, 1.15);
         scene.add(hemiLight);
 
         const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.55);
@@ -936,7 +936,7 @@ export function HeroFlowerCanvas({ modelSrc }: HeroFlowerCanvasProps) {
         rimLight.position.set(-3.5, 2.2, -3.2);
         scene.add(rimLight);
 
-        const fillLight = new THREE.DirectionalLight(0xd4dfc9, 0.65);
+        const fillLight = new THREE.DirectionalLight(0xe5dcd8, 0.65);
         fillLight.position.set(-2.5, -2.5, 2.4);
         scene.add(fillLight);
 

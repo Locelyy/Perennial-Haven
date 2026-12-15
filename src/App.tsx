@@ -8,6 +8,8 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { AboutPage } from './pages/AboutPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { CheckoutPage } from './pages/CheckoutPage';
+import { OrderStatusPage } from './pages/OrderStatusPage';
 import { container, pageHeader } from './styles/ui';
 
 const ViewerPage = lazy(() =>
@@ -51,6 +53,8 @@ export function App() {
           />
           <Route path="gallery" element={<GalleryPage />} />
           <Route path="about" element={<AboutPage />} />
+          <Route path="checkout/:slug" element={<CheckoutPage />} />
+          <Route path="order/status" element={<OrderStatusPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

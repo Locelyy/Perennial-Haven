@@ -17,6 +17,7 @@ Website katalog digital interaktif untuk **PerennialHaven** yang menyajikan kole
 - [Usage Guide](#usage-guide)
   - [Perintah yang Tersedia](#perintah-yang-tersedia)
   - [Menambahkan Aset & Model 3D](#menambahkan-aset--model-3d)
+  - [Pembayaran Online (Midtrans)](#pembayaran-online-midtrans)
 - [Features](#features)
 - [Contributing](#contributing)
 
@@ -64,12 +65,24 @@ Website katalog digital interaktif untuk **PerennialHaven** yang menyajikan kole
 | `npm run typecheck` | Memeriksa tipe TypeScript (`tsc --noEmit`) tanpa menghasilkan output build |
 | `npm run build` | Menjalankan typecheck lalu mem-build aplikasi produksi ke folder `dist/` |
 | `npm run preview` | Menjalankan preview lokal dari hasil build `dist/` |
+| `npm run test:e2e` | Menjalankan tes end-to-end Playwright pada build produksi di Chrome headless (semua halaman, katalog, 3D viewer, checkout, dan fungsi pembayaran; Midtrans tidak pernah dihubungi). Jika Google Chrome tidak terpasang, jalankan `npx playwright install chromium` lalu `PLAYWRIGHT_CHANNEL=chromium npm run test:e2e` |
 
 ### Menambahkan Aset & Model 3D
 
 - **Foto Produk & Galeri:** Simpan di `public/images/products/` dan `public/images/gallery/`, lalu hubungkan melalui `src/data/products.ts` dan `src/data/gallery.ts`.
 - **Model 3D Eksternal (`.glb` / `.gltf`):** Letakkan file model di `public/models/` (lihat panduan di `public/models/README.md`) dan isi properti `modelSrc` pada item terkait di `src/data/products.ts` atau `HERO_MEDIA.modelSrc`.
 - **Fallback 3D Prosedural:** Apabila `modelSrc` belum diisi, `ModelViewer` otomatis merender model 3D prosedural dari `src/lib/proceduralFlowers.ts`, dan `HeroSection` merender cabang sakura 3D prosedural.
+
+### Pembayaran Online (Midtrans)
+
+Tombol **Order Now** pada produk berharga tetap (mis. `Rp150.000`) membuka halaman checkout `/checkout/:slug`. Pembeli mengisi nama, nomor WhatsApp, email, titik dan tanggal pick-up, serta catatan, lalu membayar lewat jendela Midtrans Snap. Metode yang muncul (QRIS, e-wallet, virtual account, kartu, dll.) mengikuti channel yang aktif di akun Midtrans. Setelah membayar, pembeli diarahkan ke `/order/status`, yang memeriksa status pembayaran langsung ke Midtrans. Produk berharga "Mulai dari …" atau "Price on request" tetap memakai alur pesan via Linktree karena harganya belum final.
+
+Harga selalu dihitung di server dari `src/data/products.ts`, bukan dari browser. Server key Midtrans hanya dibaca oleh Netlify Functions di `netlify/functions/` dan tidak pernah dikirim ke browser.
+
+1. Buat akun Midtrans, lalu ambil **Server Key** dan **Client Key** dari Dashboard → Settings → Access Keys. Mulailah dengan environment **Sandbox** (tanpa uang sungguhan).
+2. **Lokal:** salin `.env.example` menjadi `.env.local`, isi key sandbox, lalu jalankan `npm run dev`. Endpoint pembayaran ikut berjalan di server development Vite.
+3. **Netlify:** isi `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, dan `MIDTRANS_PRODUCTION` (`false` untuk sandbox, `true` untuk pembayaran nyata) di Site configuration → Environment variables, lalu deploy ulang. `netlify.toml` sudah mengatur perintah build, folder functions, dan fallback SPA. Functions hanya ikut ter-deploy lewat build Netlify yang terhubung ke Git atau lewat `netlify deploy`; mengunggah folder `dist` secara manual tidak menyertakannya.
+4. Pesanan yang sudah dibayar tampil di Dashboard Midtrans → Transactions: titik dan tanggal pick-up ada di *custom field 1*, catatan pembeli di *custom field 2*.
 
 ---
 
@@ -78,6 +91,7 @@ Website katalog digital interaktif untuk **PerennialHaven** yang menyajikan kole
 - **Landing Page Editorial**
 - **Katalog Produk**
 - **3D Viewer Interaktif**
+- **Pembayaran Online (Midtrans)**
 - **Galeri & Tentang**
 - **Aksesibilitas**
 - **Efek Visual**

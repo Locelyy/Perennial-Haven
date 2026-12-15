@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CATEGORY_LABELS, DEFAULT_BOUQUET_HEIGHT_CM, getProductsWithModels } from '../data/products';
 import { ModelViewer } from '../components/viewer/ModelViewer';
+import { OrderNowLink } from '../components/common/OrderNowLink';
 import { button, container, pageHeader, textLink } from '../styles/ui';
 import {
   MANNEQUIN_CREDIT,
@@ -112,7 +113,8 @@ export function ViewerPage() {
                       <p className="text-sm text-brown">Size: {selectedProduct.size}</p>
                     ) : null}
 
-                    <div className="mt-[0.35rem] flex flex-wrap gap-x-5 gap-y-2">
+                    <div className="mt-[0.35rem] flex flex-wrap items-center gap-x-5 gap-y-2">
+                      <OrderNowLink product={selectedProduct} />
                       <Link
                         to={`/collections/${selectedProduct.slug}`}
                         className={textLink}

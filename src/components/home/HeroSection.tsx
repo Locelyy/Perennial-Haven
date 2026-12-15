@@ -14,7 +14,7 @@ export function HeroSection() {
         <HeroFlowerCanvas modelSrc={HERO_MEDIA.modelSrc} />
       </Suspense>
 
-      <div className="pointer-events-none absolute inset-0 z-2 bg-[radial-gradient(ellipse_70%_58%_at_14%_92%,rgba(212,223,201,0.88)_0%,rgba(212,223,201,0.45)_55%,rgba(212,223,201,0)_100%)]" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 z-2 bg-[radial-gradient(ellipse_70%_58%_at_14%_92%,rgba(229,220,216,0.88)_0%,rgba(229,220,216,0.45)_55%,rgba(229,220,216,0)_100%)]" aria-hidden="true" />
 
       <div className={`${container} pointer-events-none relative z-3 pt-[calc(var(--spacing-nav)+4rem)] pb-[clamp(2.75rem,7vw,5.5rem)]`}>
         <div className="max-w-[34rem]">

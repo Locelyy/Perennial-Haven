@@ -1,14 +1,14 @@
 @import 'tailwindcss';
 
-/* Design tokens derived strictly from docs/DESIGN_SYSTEM.md.
+/* Design tokens derived strictly from docs/DESIGN_SYSTEM.md (blush-white surfaces from the logo, original forest/brown accents).
    Default palette, type scale and radii are cleared so only brand tokens exist as utilities. */
 @theme {
   --color-*: initial;
-  --color-ivory: #fffeed;
+  --color-ivory: #faf7f5;
   --color-forest: #294f3f;
   --color-forest-hover: #1d3a2e;
-  --color-sage: #d4dfc9;
-  --color-sage-soft: #e7eee0;
+  --color-sage: #e5dcd8;
+  --color-sage-soft: #f2eeec;
   --color-brown: #604533;
   --color-white: #ffffff;
   --color-ink: #252820;

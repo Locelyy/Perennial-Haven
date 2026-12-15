@@ -23,9 +23,11 @@ export function Navbar() {
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
   const isHome = location.pathname === '/';
 
+  // Close on every navigation, including a tap on the page you're already on
+  // (same address, but React Router still gives the navigation a new key).
   useEffect(() => {
     setMenuOpen(false);
-  }, [location.pathname, location.search]);
+  }, [location.key]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -62,8 +64,8 @@ export function Navbar() {
       data-nav-mode={isOverlay ? 'overlay' : 'solid'}
     >
       <div className={`${container} flex min-h-nav items-center justify-between gap-6`}>
-        <Link to="/" className="inline-flex size-11 shrink-0 items-center justify-center" aria-label="PerennialHaven home">
-          <img src="/favicon.svg" alt="" className="size-10" width={40} height={40} />
+        <Link to="/" className="inline-flex size-14 shrink-0 items-center justify-center" aria-label="PerennialHaven home">
+          <img src="/logo.png" alt="" className="size-14" width={56} height={56} />
         </Link>
 
         <nav className="hidden md:block" aria-label="Primary navigation">

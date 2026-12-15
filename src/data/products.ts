@@ -112,6 +112,8 @@ export const PRODUCTS: Product[] = [
     images: [
       { src: '/images/products/bloom.webp', alt: 'Bloom medium fresh flower bouquet in soft green wrapping', fit: 'contain' },
     ],
+    modelSrc: '/models/bloom.glb',
+    heightCm: 45,
   },
   {
     id: 'bouquet-blossom',
@@ -125,6 +127,7 @@ export const PRODUCTS: Product[] = [
       { src: '/images/products/blossom.webp', alt: 'Blossom large fresh flower bouquet with pink and white blooms', fit: 'contain' },
     ],
     modelSrc: '/models/blossom.glb',
+    heightCm: 60,
   },
   {
     id: 'bouquet-custom-size',
@@ -159,7 +162,7 @@ export const PRODUCTS: Product[] = [
     description: 'Bridal bouquet of red roses framed with baby breath and sheer ribbon.',
     priceLabel: 'Price on request',
     images: [
-      { src: '/images/gallery/bridal-bouquet.webp', alt: 'Bridal bouquet of red roses framed with baby breath and sheer ribbon', fit: 'cover' },
+      { src: '/images/gallery/bridal-bouquet.webp', alt: 'Bridal bouquet of red roses framed with baby breath and sheer ribbon', fit: 'contain' },
     ],
   },
   {
@@ -183,8 +186,10 @@ export const PRODUCTS: Product[] = [
     description: 'Single premium rose in transparent wrapping with ribbon.',
     priceLabel: 'Rp15.000',
     images: [
-      { src: '/images/products/single.webp', alt: 'Single pink premium rose in transparent wrapping with pink ribbon', fit: 'cover' },
+      { src: '/images/products/single.webp', alt: 'Single pink premium rose in transparent wrapping with pink ribbon', fit: 'contain' },
     ],
+    modelSrc: '/models/single.glb',
+    heightCm: 25,
   },
   {
     id: 'gift-bag-o-joy',

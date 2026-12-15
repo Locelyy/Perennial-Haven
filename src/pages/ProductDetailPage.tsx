@@ -10,6 +10,7 @@ import { RevealSection } from '../components/common/RevealSection';
 import { ProductCard } from '../components/catalogue/ProductCard';
 import { ModelViewer } from '../components/viewer/ModelViewer';
 import { MediaPlaceholder } from '../components/common/MediaPlaceholder';
+import { OrderNowLink } from '../components/common/OrderNowLink';
 import { button, container, containerNarrow, pageHeader, textLink } from '../styles/ui';
 
 type ProductMedia = { kind: 'model' } | ({ kind: 'photo' } & ProductImage);
@@ -186,7 +187,8 @@ export function ProductDetailPage() {
                   Drag to rotate, scroll or pinch to zoom, and right-drag to pan the 3D model.
                 </p>
               ) : null}
-              <div className="mt-3">
+              <div className="mt-3 flex flex-wrap gap-3">
+                <OrderNowLink product={product} />
                 <Link to="/collections" className={button.outline}>
                   Back to Collections
                 </Link>

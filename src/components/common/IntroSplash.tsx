@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { ORDER_STATUS_PATH } from '../../lib/checkout';
 
 export function IntroSplash() {
-  const [visible, setVisible] = useState(true);
+  // Buyers coming back from the Midtrans payment window go straight to their order status.
+  const [visible, setVisible] = useState(() => window.location.pathname !== ORDER_STATUS_PATH);
 
   if (!visible) {
     return null;

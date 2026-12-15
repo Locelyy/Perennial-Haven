@@ -19,8 +19,9 @@ export function MediaPlaceholder({
   priority = false,
   className = '',
 }: MediaPlaceholderProps) {
-  const [hasError, setHasError] = useState(false);
-  const showImage = Boolean(imageSrc) && !hasError;
+  // Remember which source failed, so a different image in the same slot still gets its chance.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = Boolean(imageSrc) && failedSrc !== imageSrc;
 
   return (
     <div
@@ -43,7 +44,7 @@ export function MediaPlaceholder({
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           decoding={priority ? 'sync' : 'async'}
-          onError={() => setHasError(true)}
+          onError={() => setFailedSrc(imageSrc ?? null)}
         />
       ) : null}
     </div>

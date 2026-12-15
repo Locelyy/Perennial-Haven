@@ -1,0 +1,14 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Payment endpoints, served at /.netlify/functions/<file name>.
+[functions]
+  directory = "netlify/functions"
+
+# Single-page app: hand every path that isn't a real file to React Router, so deep links
+# such as /collections/whisper and the /order/status page Midtrans returns buyers to load.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

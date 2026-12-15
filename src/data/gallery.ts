@@ -48,7 +48,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     label: 'Bridal Bouquet',
     imageSrc: '/images/gallery/bridal-bouquet.webp',
     imageAlt: 'Bridal bouquet of red roses framed with baby breath and sheer ribbon',
-    imageFit: 'cover',
+    imageFit: 'contain',
   },
   {
     id: 'gallery-cup-and-flower',

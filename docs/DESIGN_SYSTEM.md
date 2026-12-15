@@ -22,13 +22,13 @@ Jangan menggunakan gaya generik “AI landing page”, gradient neon, glow berle
 
 ## 3. Color Tokens
 
-Gunakan palet yang mengikuti katalog PDF:
+Gunakan palet berikut: permukaan blush putih mengikuti logo, aksen forest dan brown mengikuti katalog PDF:
 
 | Token | Hex | Penggunaan |
 |---|---|---|
-| `--color-ivory` | `#FFFEED` | Background utama |
+| `--color-ivory` | `#FAF7F5` | Background utama |
 | `--color-forest` | `#294F3F` | Heading, link, aksen utama |
-| `--color-sage` | `#D4DFC9` | Surface sekunder |
+| `--color-sage` | `#E5DCD8` | Surface sekunder |
 | `--color-brown` | `#604533` | Aksen hangat, teks sekunder |
 | `--color-white` | `#FFFFFF` | Surface netral |
 | `--color-ink` | `#252820` | Body text |

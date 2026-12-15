@@ -12,7 +12,7 @@
 
 PerennialHaven adalah website katalog digital untuk toko bunga. Website berfungsi sebagai media pengenalan brand dan presentasi koleksi produk. Pengunjung dapat menjelajahi kategori produk, membaca informasi dasar, melihat galeri, serta membuka model buket dalam 3D apabila modelnya tersedia.
 
-Website ini **bukan e-commerce**. Tidak ada proses pemesanan, pembayaran, keranjang, checkout, akun pengguna, atau manajemen transaksi.
+Website ini **bukan e-commerce penuh**. Satu-satunya fitur transaksi adalah pembayaran online via Midtrans Snap untuk produk berharga tetap, dengan pengambilan (pick-up) di titik studio; fitur ini diminta secara eksplisit pada Desember 2026. Tidak ada keranjang, akun pengguna, pengiriman, atau manajemen stok.
 
 Pengalaman visual harus terasa minimalis, elegan, tenang, dan berfokus pada fotografi bunga serta objek 3D.
 
@@ -32,9 +32,9 @@ Katalog saat ini berbentuk dokumen PDF. Website akan mengubah pengalaman katalog
 ## 4. Bukan Tujuan (Out of Scope)
 
 Jangan implementasikan hal berikut kecuali diminta secara eksplisit:
-- Shopping cart, checkout, payment gateway.
+- Shopping cart. (Checkout dan payment gateway Midtrans untuk produk berharga tetap sudah diminta dan diimplementasikan.)
 - Login, register, user profile.
-- Order form atau pemesanan online.
+- Order form atau pemesanan online selain checkout Midtrans di atas.
 - Dashboard admin/CMS.
 - Database transaksi.
 - Chatbot atau AI recommendation.
@@ -42,7 +42,7 @@ Jangan implementasikan hal berikut kecuali diminta secara eksplisit:
 - Fitur ulasan, rating, wishlist, dan stok.
 - Harga dinamis atau kalkulasi harga otomatis.
 
-Website hanya untuk melihat katalog.
+Selain checkout Midtrans, website hanya untuk melihat katalog.
 
 ## 5. Target Pengguna
 

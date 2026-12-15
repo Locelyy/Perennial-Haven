@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CATEGORY_LABELS, type Product } from '../../data/products';
 import { MediaPlaceholder } from '../common/MediaPlaceholder';
+import { OrderNowLink } from '../common/OrderNowLink';
 
 export interface ProductCardProps {
   product: Product;
@@ -37,9 +38,10 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <p className="text-sm leading-[1.55] text-ink">{product.description}</p>
 
-        <p className="mt-auto border-t border-rule pt-[0.85rem] text-body font-medium text-forest tabular-nums">
-          {product.priceLabel}
-        </p>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-rule pt-[0.85rem]">
+          <p className="text-body font-medium text-forest tabular-nums">{product.priceLabel}</p>
+          <OrderNowLink product={product} />
+        </div>
       </div>
     </article>
   );

@@ -25,3 +25,13 @@ dist-ssr
 
 # Source 3D models; run `npm run optimize:models` to build public/models/
 models-src/
+
+# Secrets: Midtrans keys belong in .env.local or in Netlify's environment variables
+.env
+.env.*
+!.env.example
+
+# Playwright end-to-end test output
+test-results/
+playwright-report/
+blob-report/

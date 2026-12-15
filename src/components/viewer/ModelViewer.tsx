@@ -243,7 +243,7 @@ export function ModelViewer({
 
         threeLib = THREE;
         scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xe7eee0);
+        scene.background = new THREE.Color(0xf2eeec);
 
         const width = Math.max(container.clientWidth, 300);
         const height = Math.max(container.clientHeight, 300);
@@ -273,7 +273,7 @@ export function ModelViewer({
         container.appendChild(renderer.domElement);
 
         // Balanced botanical studio lighting
-        const hemisphereLight = new THREE.HemisphereLight(0xfffeed, 0xc7d6bc, 1.25);
+        const hemisphereLight = new THREE.HemisphereLight(0xfaf7f5, 0xd9d0cc, 1.25);
         scene.add(hemisphereLight);
 
         const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.48);
@@ -435,6 +435,11 @@ export function ModelViewer({
           }
         }
 
+        // Cleanup may have run during an await above; it couldn't disconnect an observer made after it.
+        if (cancelled) {
+          return;
+        }
+
         resizeObserver = new ResizeObserver((entries) => {
           const entry = entries[0];
           if (!entry || !renderer) {
@@ -587,7 +592,7 @@ export function ModelViewer({
 
         {status === 'loading' ? (
           <div
-            className="absolute inset-0 flex items-center justify-center bg-[rgba(231,238,224,0.92)] p-6"
+            className="absolute inset-0 flex items-center justify-center bg-[rgba(242,238,236,0.92)] p-6"
             role="status"
             aria-live="polite"
           >

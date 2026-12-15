@@ -16,6 +16,17 @@ export const button = {
 export const textLink =
   'inline-flex min-h-11 items-center py-2 text-sm font-medium text-forest underline decoration-1 underline-offset-[0.28em] transition-colors hover:text-brown active:text-ink';
 
+// Form fields: invalid controls get a heavier ink border plus a written message, never colour alone.
+// scroll-mt keeps a field that receives focus on error clear of the fixed navbar.
+export const field = {
+  label: 'text-sm font-medium text-ink',
+  hint: 'text-sm leading-[1.5] text-brown',
+  error: 'flex items-start gap-1.5 text-sm leading-[1.5] font-medium text-ink',
+  control:
+    'min-h-11 w-full scroll-mt-[calc(var(--spacing-nav)+2rem)] rounded-sm border border-control-border bg-white px-3.5 py-2.5 font-body text-body leading-[1.4] text-ink transition-[border-color,box-shadow] aria-invalid:border-ink aria-invalid:shadow-[inset_0_0_0_1px_var(--color-ink)] disabled:opacity-48',
+  heading: 'font-display text-h3 leading-[1.2] font-medium text-forest',
+} as const;
+
 export const pageHeader = {
   root: 'border-b border-rule pt-[calc(var(--spacing-nav)+clamp(2.5rem,5vw,4.25rem))] pb-[clamp(2rem,4vw,3rem)]',
   title: 'text-h1 text-forest',
