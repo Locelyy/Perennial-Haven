@@ -65,6 +65,7 @@ Website katalog digital interaktif untuk **PerennialHaven** yang menyajikan kole
 | `npm run typecheck` | Memeriksa tipe TypeScript (`tsc --noEmit`) tanpa menghasilkan output build |
 | `npm run build` | Menjalankan typecheck lalu mem-build aplikasi produksi ke folder `dist/` |
 | `npm run preview` | Menjalankan preview lokal dari hasil build `dist/` |
+| `npm run test:e2e` | Menjalankan tes end-to-end Playwright pada build produksi di Chrome headless (semua halaman, katalog, 3D viewer, checkout, dan fungsi pembayaran; Midtrans tidak pernah dihubungi). Jika Google Chrome tidak terpasang, jalankan `npx playwright install chromium` lalu `PLAYWRIGHT_CHANNEL=chromium npm run test:e2e` |
 
 ### Menambahkan Aset & Model 3D
 

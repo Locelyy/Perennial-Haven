@@ -30,3 +30,8 @@ models-src/
 .env
 .env.*
 !.env.example
+
+# Playwright end-to-end test output
+test-results/
+playwright-report/
+blob-report/
