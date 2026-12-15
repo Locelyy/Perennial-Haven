@@ -26,7 +26,7 @@ export function OrderNowLink({ product, variant = 'primary', className = '' }: O
       <Link
         to={`/checkout/${product.slug}`}
         className={`${button[variant]} ${className}`.trim()}
-        aria-label={`Order ${product.name}`}
+        aria-label={`Order Now: ${product.name}`}
       >
         Order Now
       </Link>
@@ -53,7 +53,7 @@ function OrderByMessageLink({ product, variant = 'primary', className = '' }: Or
         target="_blank"
         rel="noopener noreferrer"
         className={`${button[variant]} ${className}`.trim()}
-        aria-label={`Order ${product.name}: copies an order message and opens Linktree in a new tab`}
+        aria-label={`Order Now: ${product.name} (copies an order message and opens Linktree in a new tab)`}
         onClick={() => {
           void copyText(buildOrderMessage(product)).then((ok) => setNotice(ok ? 'copied' : 'failed'));
         }}

@@ -23,9 +23,11 @@ export function Navbar() {
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
   const isHome = location.pathname === '/';
 
+  // Close on every navigation, including a tap on the page you're already on
+  // (same address, but React Router still gives the navigation a new key).
   useEffect(() => {
     setMenuOpen(false);
-  }, [location.pathname, location.search]);
+  }, [location.key]);
 
   useEffect(() => {
     const onScroll = () => {

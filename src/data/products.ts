@@ -127,6 +127,7 @@ export const PRODUCTS: Product[] = [
       { src: '/images/products/blossom.webp', alt: 'Blossom large fresh flower bouquet with pink and white blooms', fit: 'contain' },
     ],
     modelSrc: '/models/blossom.glb',
+    heightCm: 60,
   },
   {
     id: 'bouquet-custom-size',

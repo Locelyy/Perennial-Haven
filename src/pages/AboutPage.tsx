@@ -34,8 +34,8 @@ export function AboutPage() {
             <p className="text-sm font-medium tracking-[0.16em] text-brown uppercase">{STUDIO_TAGLINE}</p>
             <h1 className="mt-2 text-h1 text-forest">About PerennialHaven</h1>
             <p className="mt-[0.9rem] max-w-[52ch] text-lead leading-[1.55] text-brown">
-              Fresh flower bouquets, single stems and gifts. Browse the collection here, then reach
-              us to order.
+              Fresh flower bouquets, single stems and gifts. Browse the collection here, then order
+              online or reach us.
             </p>
           </div>
         </div>
@@ -62,8 +62,8 @@ export function AboutPage() {
             <div className="flex flex-col gap-[0.9rem] rounded-md bg-sage-soft p-[clamp(1.5rem,3vw,2.25rem)] md:self-start">
               <h2 className="text-h2 text-forest">Reach Us</h2>
               <p className="leading-[1.7] text-ink">
-                Orders, custom requests and questions all go through our links page. Orders are not
-                placed on this website.
+                Custom requests and questions go through our links page. Fixed-price arrangements can
+                also be ordered and paid for online from the collection.
               </p>
               <div className="mt-2">
                 <a href={CONTACT_LINK.href} target="_blank" rel="noopener noreferrer" className={button.primary}>

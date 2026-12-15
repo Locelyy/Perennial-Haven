@@ -82,6 +82,14 @@ export function CheckoutPage() {
   const [notice, setNotice] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
   // The Snap transaction already opened for these exact details, reused if the buyer closes the window and pays again.
   const opened = useRef<{ fingerprint: string; payment: CreatePaymentResponse } | null>(null);
+  // Field to focus after the next render: a disabled field (form still busy) can't take focus yet.
+  const [focusRequest, setFocusRequest] = useState<{ field: OrderField } | null>(null);
+
+  useEffect(() => {
+    if (focusRequest) {
+      document.getElementById(fieldId(focusRequest.field))?.focus();
+    }
+  }, [focusRequest]);
 
   useEffect(() => {
     document.title = product ? `Checkout: ${product.name} | PerennialHaven` : 'Checkout | PerennialHaven';
@@ -146,7 +154,7 @@ export function CheckoutPage() {
     setErrors(found);
     const first = ORDER_FIELDS.find((name) => found[name]);
     if (first) {
-      document.getElementById(fieldId(first))?.focus();
+      setFocusRequest({ field: first });
     }
   }
 

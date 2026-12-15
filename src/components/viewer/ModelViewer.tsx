@@ -435,6 +435,11 @@ export function ModelViewer({
           }
         }
 
+        // Cleanup may have run during an await above; it couldn't disconnect an observer made after it.
+        if (cancelled) {
+          return;
+        }
+
         resizeObserver = new ResizeObserver((entries) => {
           const entry = entries[0];
           if (!entry || !renderer) {
