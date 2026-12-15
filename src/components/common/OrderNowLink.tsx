@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
 import type { Product } from '../../data/products';
 import { CONTACT_LINK } from '../../data/studio';
+import { fixedPrice } from '../../lib/checkout';
 import { buildOrderMessage, copyText } from '../../lib/orderMessage';
 import { button } from '../../styles/ui';
 
 export interface OrderNowLinkProps {
-  product: Pick<Product, 'name' | 'size' | 'priceLabel'>;
+  product: Pick<Product, 'slug' | 'name' | 'size' | 'priceLabel'>;
   variant?: keyof typeof button;
   className?: string;
 }
@@ -14,10 +16,26 @@ export interface OrderNowLinkProps {
 const NOTICE_MS = 6000;
 
 /**
- * "Order Now" button: copies a ready-made order message for the product,
- * then opens the studio's Linktree in a new tab so the buyer can paste it.
+ * "Order Now": fixed-price items go to checkout to be paid online through Midtrans.
+ * Items priced "Mulai dari …" or on request have no final price yet, so for those it copies
+ * a ready-made order message and opens the studio's Linktree in a new tab to paste it.
  */
 export function OrderNowLink({ product, variant = 'primary', className = '' }: OrderNowLinkProps) {
+  if (fixedPrice(product.priceLabel) !== null) {
+    return (
+      <Link
+        to={`/checkout/${product.slug}`}
+        className={`${button[variant]} ${className}`.trim()}
+        aria-label={`Order ${product.name}`}
+      >
+        Order Now
+      </Link>
+    );
+  }
+  return <OrderByMessageLink product={product} variant={variant} className={className} />;
+}
+
+function OrderByMessageLink({ product, variant = 'primary', className = '' }: OrderNowLinkProps) {
   const [notice, setNotice] = useState<'copied' | 'failed' | null>(null);
 
   useEffect(() => {

@@ -4,7 +4,7 @@
 
 Build the PerennialHaven website as a minimal, elegant flower catalogue with an interactive Three.js 3D viewer.
 
-The website is for **viewing only**. It is not an online store.
+The website is a catalogue first. Its one commerce feature is the online payment the owners requested (December 2026): fixed-price items can be paid through Midtrans Snap and picked up at a studio point. It is not a full online store.
 
 ## 2. Mandatory Reading Order
 
@@ -40,6 +40,9 @@ Allowed:
 - View product details.
 - Explore an available 3D model.
 - View gallery/about information when supplied.
+
+Requested and implemented (December 2026):
+- Checkout and payment through Midtrans Snap for fixed-price items only (`/checkout/:slug`, pick-up only). Items priced "Mulai dari …" or on request keep the message-the-studio flow. See the README's payment section.
 
 Not allowed unless explicitly requested:
 - Cart.
@@ -143,7 +146,7 @@ Do not claim that a feature works if it has not been run or tested.
 - [ ] Logo remains empty.
 - [ ] Catalogue images remain blank placeholders.
 - [ ] Product data matches the supplied catalogue.
-- [ ] No order/e-commerce features exist.
+- [ ] No e-commerce features beyond the requested Midtrans checkout (no cart, accounts, delivery or stock).
 - [ ] Category filtering works.
 - [ ] Product details work.
 - [ ] 3D viewer has graceful empty/loading/error states.
