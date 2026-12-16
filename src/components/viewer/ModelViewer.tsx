@@ -10,25 +10,15 @@ type Three = typeof ThreeNamespace;
 
 const WEBGL_ERROR =
   'WebGL could not be initialized on this device or browser. Try updating your browser or enabling hardware acceleration.';
-/** Shown when the person model fails to load or the bouquet can't be placed in its hands. */
 const SIZE_PREVIEW_ERROR = 'Could not show the bouquet in a person\'s hands for the size preview.';
 
 export interface ModelViewerProps {
-  /** Optional external GLB/GLTF asset path (takes priority when supplied). */
   modelSrc?: string;
-  /** Product slug used to render its sculpted Three.js 3D arrangement when no GLB is supplied. */
   proceduralSlug?: string;
   productName?: string;
-  /**
-   * panel: zoom/reset/fullscreen buttons under the canvas (the /3d page).
-   * showcase: no buttons; a ground ring under the model with a rotate hint on its front edge.
-   */
   variant?: 'panel' | 'showcase';
-  /** Show the arrangement held by a person at real-world scale. */
   showHolder?: boolean;
-  /** Real height of the arrangement, stem end to top, used when `showHolder` is on. */
   bouquetHeightCm?: number;
-  /** Height of the person holding it; changing it rescales the person without reloading. */
   personHeightCm?: number;
 }
 
@@ -66,7 +56,6 @@ function disposeObject3D(root: ThreeNamespace.Object3D, THREE: Three) {
   });
 }
 
-/** Loads the GLB when given, otherwise builds the procedural arrangement (null if the slug has none). */
 async function loadModel(
   THREE: Three,
   modelSrc: string | undefined,
@@ -76,7 +65,6 @@ async function loadModel(
   if (modelSrc) {
     const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
       import('three/examples/jsm/loaders/GLTFLoader.js'),
-      // Models are compressed by `npm run optimize:models` (EXT_meshopt_compression).
       import('three/examples/jsm/libs/meshopt_decoder.module.js'),
     ]);
     const gltf = await new GLTFLoader()
@@ -93,7 +81,6 @@ async function loadModel(
   return proceduralSlug ? createProceduralProductModel(THREE, proceduralSlug) : null;
 }
 
-/** Loads the person model and puts `bouquet` in their hands. */
 async function createHolder(
   THREE: Three,
   bouquet: ThreeNamespace.Object3D,
@@ -115,12 +102,10 @@ async function createHolder(
     );
     return { rig, maxHeightM: mannequin.PERSON_HEIGHT_MAX_CM / 100 };
   } finally {
-    // The rig takes the parts it needs; the rest of the file is no longer used.
     disposeObject3D(mannequinGltf.scene, THREE);
   }
 }
 
-/** Scales the model to a fixed size, centres it at the origin and points the camera at it. */
 function frameModel(
   THREE: Three,
   model: ThreeNamespace.Object3D,
@@ -154,10 +139,6 @@ function frameModel(
   controls.update();
 }
 
-/**
- * Frames the held-bouquet scene for the tallest selectable person, so moving the
- * height slider visibly grows or shrinks the figure instead of re-zooming.
- */
 function frameHeldScene(
   THREE: Three,
   camera: ThreeNamespace.PerspectiveCamera,
@@ -180,7 +161,6 @@ function frameHeldScene(
   controls.update();
 }
 
-/** Thin white ring on the floor around `bounds`, like a turntable outline. */
 function addGroundRing(THREE: Three, scene: ThreeNamespace.Scene, bounds: ThreeNamespace.Box3) {
   const size = bounds.getSize(new THREE.Vector3());
   const radius = Math.max(size.x, size.z) * 0.62;
@@ -212,7 +192,6 @@ export function ModelViewer({
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
   const runtimeRef = useRef<ViewerRuntime | null>(null);
-  // Read at scene build time; later changes go through the effect below without a rebuild.
   const personHeightRef = useRef(personHeightCm);
   personHeightRef.current = personHeightCm;
 
@@ -251,7 +230,6 @@ export function ModelViewer({
 
     let cancelled = false;
     let animationFrameId = 0;
-    // Everything created is registered here and released on cleanup, last first.
     const disposers: Array<() => void> = [];
 
     setStatus('loading');
@@ -259,7 +237,6 @@ export function ModelViewer({
     setErrorMessage(undefined);
 
     async function initViewer(container: HTMLDivElement) {
-      // Which message to show if the step in progress throws.
       let failureMessage = WEBGL_ERROR;
 
       try {
@@ -294,7 +271,6 @@ export function ModelViewer({
         disposers.push(() => disposeObject3D(scene, THREE));
         scene.background = new THREE.Color(0xf2eeec);
 
-        // Soft studio IBL reflections for realistic petals, glass, and ribbons
         const pmrem = new THREE.PMREMGenerator(renderer);
         const envRenderTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
         disposers.push(() => envRenderTarget.dispose());
@@ -302,7 +278,6 @@ export function ModelViewer({
         scene.environment = envRenderTarget.texture;
         scene.environmentIntensity = 0.48;
 
-        // Balanced botanical studio lighting
         const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.48);
         keyLight.position.set(4, 6, 5);
         const rimLight = new THREE.DirectionalLight(0xffe9ef, 0.85);
@@ -318,7 +293,6 @@ export function ModelViewer({
         controls.screenSpacePanning = true;
         controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         controls.autoRotateSpeed = 0.65;
-        // Stop auto-rotate the moment the visitor grabs or zooms the model
         controls.addEventListener('start', () => {
           controls.autoRotate = false;
         });
@@ -353,7 +327,6 @@ export function ModelViewer({
           holder = held.rig;
           scene.add(holder.root);
           frameHeldScene(THREE, camera, controls, held.maxHeightM);
-          // Turntable ring around the person's feet (footprint ~0.9 m square, on the floor).
           addGroundRing(
             THREE,
             scene,
