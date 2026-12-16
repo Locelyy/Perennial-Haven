@@ -6,6 +6,10 @@ import { ViewerFallback } from './ViewerFallback';
 import type { HeldBouquetRig } from '../../lib/mannequin';
 import { DEFAULT_BOUQUET_HEIGHT_CM } from '../../data/products';
 
+type Three = typeof ThreeNamespace;
+
+const WEBGL_ERROR =
+  'WebGL could not be initialized on this device or browser. Try updating your browser or enabling hardware acceleration.';
 /** Shown when the person model fails to load or the bouquet can't be placed in its hands. */
 const SIZE_PREVIEW_ERROR = 'Could not show the bouquet in a person\'s hands for the size preview.';
 
@@ -28,8 +32,6 @@ export interface ModelViewerProps {
   personHeightCm?: number;
 }
 
-
-
 interface ViewerRuntime {
   camera: ThreeNamespace.PerspectiveCamera;
   controls: OrbitControlsType;
@@ -40,7 +42,7 @@ interface ViewerRuntime {
 
 type ViewerStatus = 'empty' | 'loading' | 'ready' | 'error';
 
-function disposeObject3D(root: ThreeNamespace.Object3D, THREE: typeof ThreeNamespace) {
+function disposeObject3D(root: ThreeNamespace.Object3D, THREE: Three) {
   root.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) {
       return;
@@ -64,13 +66,66 @@ function disposeObject3D(root: ThreeNamespace.Object3D, THREE: typeof ThreeNames
   });
 }
 
-function frameModelInScene(
-  THREE: typeof ThreeNamespace,
+/** Loads the GLB when given, otherwise builds the procedural arrangement (null if the slug has none). */
+async function loadModel(
+  THREE: Three,
+  modelSrc: string | undefined,
+  proceduralSlug: string | undefined,
+  onProgress: (percent: number) => void,
+): Promise<ThreeNamespace.Object3D | null> {
+  if (modelSrc) {
+    const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+      import('three/examples/jsm/loaders/GLTFLoader.js'),
+      // Models are compressed by `npm run optimize:models` (EXT_meshopt_compression).
+      import('three/examples/jsm/libs/meshopt_decoder.module.js'),
+    ]);
+    const gltf = await new GLTFLoader()
+      .setMeshoptDecoder(MeshoptDecoder)
+      .loadAsync(modelSrc, ({ loaded, total }) => {
+        if (total > 0) {
+          onProgress(Math.min(99, Math.round((loaded / total) * 100)));
+        }
+      });
+    return gltf.scene;
+  }
+
+  const { createProceduralProductModel } = await import('../../lib/proceduralFlowers');
+  return proceduralSlug ? createProceduralProductModel(THREE, proceduralSlug) : null;
+}
+
+/** Loads the person model and puts `bouquet` in their hands. */
+async function createHolder(
+  THREE: Three,
+  bouquet: ThreeNamespace.Object3D,
+  bouquetHeightCm: number,
+  personHeightCm: number | undefined,
+) {
+  const [{ GLTFLoader }, mannequin] = await Promise.all([
+    import('three/examples/jsm/loaders/GLTFLoader.js'),
+    import('../../lib/mannequin'),
+  ]);
+  const mannequinGltf = await new GLTFLoader().loadAsync(mannequin.MANNEQUIN_SRC);
+  try {
+    const rig = mannequin.createHeldBouquetRig(
+      THREE,
+      mannequinGltf.scene,
+      bouquet,
+      bouquetHeightCm,
+      personHeightCm ?? mannequin.PERSON_HEIGHT_DEFAULT_CM,
+    );
+    return { rig, maxHeightM: mannequin.PERSON_HEIGHT_MAX_CM / 100 };
+  } finally {
+    // The rig takes the parts it needs; the rest of the file is no longer used.
+    disposeObject3D(mannequinGltf.scene, THREE);
+  }
+}
+
+/** Scales the model to a fixed size, centres it at the origin and points the camera at it. */
+function frameModel(
+  THREE: Three,
   model: ThreeNamespace.Object3D,
-  scene: ThreeNamespace.Scene,
   camera: ThreeNamespace.PerspectiveCamera,
   controls: OrbitControlsType,
-  runtime: ViewerRuntime | null,
 ) {
   const bounds = new THREE.Box3().setFromObject(model);
   const size = bounds.getSize(new THREE.Vector3());
@@ -83,10 +138,7 @@ function frameModelInScene(
     model.position.sub(center.multiplyScalar(scaleFactor));
   }
 
-  scene.add(model);
-
-  const framedBox = new THREE.Box3().setFromObject(model);
-  const sphere = framedBox.getBoundingSphere(new THREE.Sphere());
+  const sphere = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());
   const radius = Math.max(sphere.radius, 0.5);
   const fovRad = THREE.MathUtils.degToRad(camera.fov);
   const fitDistance = (radius / Math.sin(fovRad / 2)) * 1.15;
@@ -100,11 +152,6 @@ function frameModelInScene(
   controls.minDistance = radius * 0.72;
   controls.maxDistance = radius * 5.5;
   controls.update();
-
-  if (runtime) {
-    runtime.initialPosition.copy(camera.position);
-    runtime.initialTarget.copy(controls.target);
-  }
 }
 
 /**
@@ -112,10 +159,9 @@ function frameModelInScene(
  * height slider visibly grows or shrinks the figure instead of re-zooming.
  */
 function frameHeldScene(
-  THREE: typeof ThreeNamespace,
+  THREE: Three,
   camera: ThreeNamespace.PerspectiveCamera,
   controls: OrbitControlsType,
-  runtime: ViewerRuntime,
   maxHeightM: number,
 ) {
   const center = new THREE.Vector3(0, maxHeightM * 0.5, 0.1);
@@ -132,20 +178,11 @@ function frameHeldScene(
   controls.minDistance = 0.35;
   controls.maxDistance = fitDistance * 3;
   controls.update();
-
-  runtime.initialPosition.copy(camera.position);
-  runtime.initialTarget.copy(controls.target);
 }
 
-/** Thin white ring on the floor under the model, like a turntable outline. */
-function addGroundRing(
-  THREE: typeof ThreeNamespace,
-  scene: ThreeNamespace.Scene,
-  model: ThreeNamespace.Object3D,
-) {
-  const bounds = new THREE.Box3().setFromObject(model);
+/** Thin white ring on the floor around `bounds`, like a turntable outline. */
+function addGroundRing(THREE: Three, scene: ThreeNamespace.Scene, bounds: ThreeNamespace.Box3) {
   const size = bounds.getSize(new THREE.Vector3());
-  const center = bounds.getCenter(new THREE.Vector3()).setY(bounds.min.y);
   const radius = Math.max(size.x, size.z) * 0.62;
 
   const ring = new THREE.Mesh(
@@ -158,7 +195,7 @@ function addGroundRing(
     }),
   );
   ring.rotation.x = -Math.PI / 2;
-  ring.position.copy(center).setY(center.y + 0.002);
+  bounds.getCenter(ring.position).setY(bounds.min.y + 0.002);
   scene.add(ring);
 }
 
@@ -214,235 +251,133 @@ export function ModelViewer({
 
     let cancelled = false;
     let animationFrameId = 0;
-    let resizeObserver: ResizeObserver | null = null;
-    let renderer: ThreeNamespace.WebGLRenderer | null = null;
-    let controls: OrbitControlsType | null = null;
-    let scene: ThreeNamespace.Scene | null = null;
-    let envRenderTarget: ThreeNamespace.WebGLRenderTarget | null = null;
-    let threeLib: typeof ThreeNamespace | null = null;
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Everything created is registered here and released on cleanup, last first.
+    const disposers: Array<() => void> = [];
 
     setStatus('loading');
     setLoadProgress(modelSrc ? 0 : null);
     setErrorMessage(undefined);
 
     async function initViewer(container: HTMLDivElement) {
+      // Which message to show if the step in progress throws.
+      let failureMessage = WEBGL_ERROR;
+
       try {
         const [THREE, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
           import('three'),
           import('three/examples/jsm/controls/OrbitControls.js'),
           import('three/examples/jsm/environments/RoomEnvironment.js'),
         ]);
-
         if (cancelled) {
           return;
         }
 
-        threeLib = THREE;
-        scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xf2eeec);
-
         const width = Math.max(container.clientWidth, 300);
         const height = Math.max(container.clientHeight, 300);
 
-        const camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 200);
-        camera.position.set(0, 1.0, 3.2);
-
-        renderer = new THREE.WebGLRenderer({
+        const renderer = new THREE.WebGLRenderer({
           antialias: true,
-          alpha: false,
           powerPreference: 'high-performance',
+        });
+        disposers.push(() => {
+          renderer.dispose();
+          renderer.domElement.remove();
         });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(width, height);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.06;
+        container.replaceChildren(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        disposers.push(() => disposeObject3D(scene, THREE));
+        scene.background = new THREE.Color(0xf2eeec);
 
         // Soft studio IBL reflections for realistic petals, glass, and ribbons
         const pmrem = new THREE.PMREMGenerator(renderer);
-        envRenderTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+        const envRenderTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+        disposers.push(() => envRenderTarget.dispose());
+        pmrem.dispose();
         scene.environment = envRenderTarget.texture;
         scene.environmentIntensity = 0.48;
-        pmrem.dispose();
-
-        container.innerHTML = '';
-        container.appendChild(renderer.domElement);
 
         // Balanced botanical studio lighting
-        const hemisphereLight = new THREE.HemisphereLight(0xfaf7f5, 0xd9d0cc, 1.25);
-        scene.add(hemisphereLight);
-
         const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.48);
         keyLight.position.set(4, 6, 5);
-        scene.add(keyLight);
-
         const rimLight = new THREE.DirectionalLight(0xffe9ef, 0.85);
         rimLight.position.set(-4, 3.5, -4);
-        scene.add(rimLight);
+        scene.add(new THREE.HemisphereLight(0xfaf7f5, 0xd9d0cc, 1.25), keyLight, rimLight);
 
-        controls = new OrbitControls(camera, renderer.domElement);
+        const camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 200);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        disposers.push(() => controls.dispose());
         controls.enableDamping = true;
         controls.dampingFactor = 0.07;
-        controls.enableRotate = true;
-        controls.enableZoom = true;
-        controls.enablePan = true;
         controls.screenSpacePanning = true;
-        controls.autoRotate = !prefersReducedMotion;
+        controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         controls.autoRotateSpeed = 0.65;
-        controls.minDistance = 0.6;
-        controls.maxDistance = 14;
-
         // Stop auto-rotate the moment the visitor grabs or zooms the model
-        const stopAutoRotate = () => {
-          if (controls) {
-            controls.autoRotate = false;
-          }
-        };
-        controls.addEventListener('start', stopAutoRotate);
+        controls.addEventListener('start', () => {
+          controls.autoRotate = false;
+        });
 
-        const runtime: ViewerRuntime = {
+        if (modelSrc) {
+          failureMessage = `Could not load the 3D file at "${modelSrc}". Verify that the GLB/GLTF asset exists and is valid.`;
+        }
+        const model = await loadModel(THREE, modelSrc, proceduralSlug, (percent) => {
+          if (!cancelled) {
+            setLoadProgress(percent);
+          }
+        });
+        if (cancelled) {
+          if (model) {
+            disposeObject3D(model, THREE);
+          }
+          return;
+        }
+        if (!model) {
+          setStatus('empty');
+          return;
+        }
+
+        let holder: HeldBouquetRig | undefined;
+        if (showHolder) {
+          failureMessage = SIZE_PREVIEW_ERROR;
+          const held = await createHolder(THREE, model, bouquetHeightCm, personHeightRef.current);
+          if (cancelled) {
+            disposeObject3D(held.rig.root, THREE);
+            return;
+          }
+          holder = held.rig;
+          scene.add(holder.root);
+          frameHeldScene(THREE, camera, controls, held.maxHeightM);
+          // Turntable ring around the person's feet (footprint ~0.9 m square, on the floor).
+          addGroundRing(
+            THREE,
+            scene,
+            new THREE.Box3(new THREE.Vector3(-0.45, 0, -0.45), new THREE.Vector3(0.45, 0, 0.45)),
+          );
+        } else {
+          frameModel(THREE, model, camera, controls);
+          scene.add(model);
+          if (isShowcase) {
+            addGroundRing(THREE, scene, new THREE.Box3().setFromObject(model));
+          }
+        }
+
+        runtimeRef.current = {
           camera,
           controls,
           initialPosition: camera.position.clone(),
           initialTarget: controls.target.clone(),
+          holder,
         };
-        runtimeRef.current = runtime;
+        setStatus('ready');
 
-        const presentModel = async (model: ThreeNamespace.Object3D) => {
-          if (!scene || !controls) {
-            return;
-          }
-
-          if (!showHolder) {
-            frameModelInScene(THREE, model, scene, camera, controls, runtime);
-            if (isShowcase) {
-              addGroundRing(THREE, scene, model);
-            }
-            return;
-          }
-
-          const [{ GLTFLoader }, mannequin] = await Promise.all([
-            import('three/examples/jsm/loaders/GLTFLoader.js'),
-            import('../../lib/mannequin'),
-          ]);
-          const mannequinGltf = await new GLTFLoader().loadAsync(mannequin.MANNEQUIN_SRC);
-          if (cancelled || !scene || !controls) {
-            disposeObject3D(model, THREE);
-            disposeObject3D(mannequinGltf.scene, THREE);
-            return;
-          }
-
-          const holder = mannequin.createHeldBouquetRig(
-            THREE,
-            mannequinGltf.scene,
-            model,
-            bouquetHeightCm,
-            personHeightRef.current ?? mannequin.PERSON_HEIGHT_DEFAULT_CM,
-          );
-          disposeObject3D(mannequinGltf.scene, THREE);
-          scene.add(holder.root);
-          runtime.holder = holder;
-          frameHeldScene(THREE, camera, controls, runtime, mannequin.PERSON_HEIGHT_MAX_CM / 100);
-
-          // Turntable ring around the person's feet (footprint ~0.9 m square, on the floor).
-          const footprint = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0, 0.9));
-          addGroundRing(THREE, scene, footprint);
-          footprint.geometry.dispose();
-        };
-
-        if (modelSrc) {
-          const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
-            import('three/examples/jsm/loaders/GLTFLoader.js'),
-            // Models are compressed by `npm run optimize:models` (EXT_meshopt_compression).
-            import('three/examples/jsm/libs/meshopt_decoder.module.js'),
-          ]);
-          if (cancelled || !scene || !controls) {
-            return;
-          }
-          const loader = new GLTFLoader();
-          loader.setMeshoptDecoder(MeshoptDecoder);
-          loader.load(
-            modelSrc,
-            (gltf) => {
-              if (cancelled || !scene || !controls) {
-                disposeObject3D(gltf.scene, THREE);
-                return;
-              }
-              presentModel(gltf.scene).then(
-                () => {
-                  if (!cancelled) {
-                    setLoadProgress(100);
-                    setStatus('ready');
-                  }
-                },
-                (error: unknown) => {
-                  console.error('Size preview failed', error);
-                  if (!cancelled) {
-                    setErrorMessage(SIZE_PREVIEW_ERROR);
-                    setStatus('error');
-                  }
-                },
-              );
-            },
-            (progressEvent) => {
-              if (cancelled) {
-                return;
-              }
-              if (progressEvent.total > 0) {
-                const percent = Math.min(
-                  99,
-                  Math.round((progressEvent.loaded / progressEvent.total) * 100),
-                );
-                setLoadProgress(percent);
-              }
-            },
-            () => {
-              if (cancelled) {
-                return;
-              }
-              setErrorMessage(
-                `Could not load the 3D file at "${modelSrc}". Verify that the GLB/GLTF asset exists and is valid.`,
-              );
-              setStatus('error');
-            },
-          );
-        } else if (proceduralSlug) {
-          const { createProceduralProductModel } = await import('../../lib/proceduralFlowers');
-          if (cancelled || !scene || !controls) {
-            return;
-          }
-          const sculptedModel = createProceduralProductModel(THREE, proceduralSlug);
-          if (!sculptedModel) {
-            setStatus('empty');
-            return;
-          }
-          try {
-            await presentModel(sculptedModel);
-          } catch (error) {
-            console.error('Size preview failed', error);
-            if (!cancelled) {
-              setErrorMessage(SIZE_PREVIEW_ERROR);
-              setStatus('error');
-            }
-            return;
-          }
-          if (!cancelled) {
-            setStatus('ready');
-          }
-        }
-
-        // Cleanup may have run during an await above; it couldn't disconnect an observer made after it.
-        if (cancelled) {
-          return;
-        }
-
-        resizeObserver = new ResizeObserver((entries) => {
-          const entry = entries[0];
-          if (!entry || !renderer) {
+        const resizeObserver = new ResizeObserver(([entry]) => {
+          if (!entry) {
             return;
           }
           const nextWidth = Math.max(Math.floor(entry.contentRect.width), 1);
@@ -452,9 +387,10 @@ export function ModelViewer({
           renderer.setSize(nextWidth, nextHeight);
         });
         resizeObserver.observe(container);
+        disposers.push(() => resizeObserver.disconnect());
 
         const renderLoop = () => {
-          if (cancelled || !renderer || !scene || !controls) {
+          if (cancelled) {
             return;
           }
           animationFrameId = window.requestAnimationFrame(renderLoop);
@@ -465,11 +401,10 @@ export function ModelViewer({
           renderer.render(scene, camera);
         };
         renderLoop();
-      } catch {
+      } catch (error) {
+        console.error('3D viewer failed', error);
         if (!cancelled) {
-          setErrorMessage(
-            'WebGL could not be initialized on this device or browser. Try updating your browser or enabling hardware acceleration.',
-          );
+          setErrorMessage(failureMessage);
           setStatus('error');
         }
       }
@@ -480,21 +415,9 @@ export function ModelViewer({
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(animationFrameId);
-      resizeObserver?.disconnect();
-      controls?.dispose();
-
-      if (scene && threeLib) {
-        disposeObject3D(scene, threeLib);
+      for (const dispose of disposers.reverse()) {
+        dispose();
       }
-      envRenderTarget?.dispose();
-
-      if (renderer) {
-        renderer.dispose();
-        if (renderer.domElement.parentNode === host) {
-          host.removeChild(renderer.domElement);
-        }
-      }
-
       runtimeRef.current = null;
     };
   }, [modelSrc, proceduralSlug, retryToken, isShowcase, showHolder, bouquetHeightCm]);
