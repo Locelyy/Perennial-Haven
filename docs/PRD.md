@@ -35,14 +35,14 @@ Jangan implementasikan hal berikut kecuali diminta secara eksplisit:
 - Shopping cart. (Checkout dan payment gateway Midtrans untuk produk berharga tetap sudah diminta dan diimplementasikan.)
 - Login, register, user profile.
 - Order form atau pemesanan online selain checkout Midtrans di atas.
-- Dashboard admin/CMS.
+- Dashboard admin/CMS. (Halaman `/studio` untuk menghapus ulasan dan membaca pesan Help & Contact sudah diminta dan diimplementasikan.)
 - Database transaksi.
 - Chatbot atau AI recommendation.
 - Product customization interaktif yang mengubah komposisi model 3D.
-- Fitur ulasan, rating, wishlist, dan stok.
+- Wishlist dan stok. (Ulasan dan rating untuk studio sudah diminta dan diimplementasikan di `/reviews`.)
 - Harga dinamis atau kalkulasi harga otomatis.
 
-Selain checkout Midtrans, website hanya untuk melihat katalog.
+Selain checkout Midtrans, ulasan, dan formulir Help & Contact, website hanya untuk melihat katalog.
 
 ## 5. Target Pengguna
 

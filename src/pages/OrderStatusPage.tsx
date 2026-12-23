@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CONTACT_LINK } from '../data/studio';
 import { formatRupiah, type PaymentState, type PaymentStatusResponse } from '../lib/checkout';
 import { getPaymentStatus, recallOrder } from '../lib/payment';
 import { button, containerNarrow, pageHeader, textLink } from '../styles/ui';
@@ -187,10 +186,9 @@ export function OrderStatusPage() {
           <Link to="/collections" className={state === 'paid' ? button.primary : button.outline}>
             Back to Collections
           </Link>
-          <a href={CONTACT_LINK.href} target="_blank" rel="noopener noreferrer" className={textLink}>
+          <Link to={orderId ? `/contact?order=${encodeURIComponent(orderId)}` : '/contact'} className={textLink}>
             Contact us
-            <span className="sr-only"> (opens Linktree in a new tab)</span>
-          </a>
+          </Link>
         </div>
       </div>
     </section>

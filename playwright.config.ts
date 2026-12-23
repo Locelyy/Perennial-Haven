@@ -4,8 +4,9 @@ const PORT = 4173;
 
 /**
  * End-to-end tests run against the production build (`vite preview`), so they see what Netlify serves.
- * The payment functions are not served there: checkout tests fake them in the browser, and
- * e2e/payment-api.spec.ts calls the functions directly with Midtrans faked. No test reaches Midtrans.
+ * The Netlify Functions are not served there: browser tests fake them, e2e/payment-api.spec.ts calls the
+ * payment functions directly with Midtrans faked (no test reaches Midtrans), and e2e/feedback-api.spec.ts
+ * calls the review, contact and admin functions against a local Netlify Blobs server.
  */
 export default defineConfig({
   testDir: './e2e',
@@ -30,9 +31,9 @@ export default defineConfig({
     reducedMotion: 'reduce',
   },
   projects: [
-    { name: 'api', testMatch: /payment-api\.spec\.ts/ },
-    { name: 'desktop', testIgnore: /payment-api\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', testIgnore: /payment-api\.spec\.ts/, use: { ...devices['Pixel 7'] } },
+    { name: 'api', testMatch: /-api\.spec\.ts/ },
+    { name: 'desktop', testIgnore: /-api\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile', testIgnore: /-api\.spec\.ts/, use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,

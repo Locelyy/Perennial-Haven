@@ -10,21 +10,30 @@ import { AboutPage } from './pages/AboutPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { OrderStatusPage } from './pages/OrderStatusPage';
+import { ReviewsPage } from './pages/ReviewsPage';
+import { ContactPage } from './pages/ContactPage';
 import { container, pageHeader } from './styles/ui';
 
 const ViewerPage = lazy(() =>
   import('./pages/ViewerPage').then((module) => ({ default: module.ViewerPage })),
 );
 
-function ViewerRouteFallback() {
+// Only the studio team opens the admin page, so visitors never download it.
+const StudioAdminPage = lazy(() =>
+  import('./pages/StudioAdminPage').then((module) => ({ default: module.StudioAdminPage })),
+);
+
+function RouteFallback({ label }: { label: string }) {
   return (
     <section className={pageHeader.root} aria-busy="true">
       <div className={container}>
-        <p role="status">Loading 3D viewer...</p>
+        <p role="status">{label}</p>
       </div>
     </section>
   );
 }
+
+const ViewerRouteFallback = () => <RouteFallback label="Loading 3D viewer..." />;
 
 export function App() {
   return (
@@ -52,7 +61,17 @@ export function App() {
             }
           />
           <Route path="gallery" element={<GalleryPage />} />
+          <Route path="reviews" element={<ReviewsPage />} />
           <Route path="about" element={<AboutPage />} />
+          <Route path="contact" element={<ContactPage />} />
+          <Route
+            path="studio"
+            element={
+              <Suspense fallback={<RouteFallback label="Loading…" />}>
+                <StudioAdminPage />
+              </Suspense>
+            }
+          />
           <Route path="checkout/:slug" element={<CheckoutPage />} />
           <Route path="order/status" element={<OrderStatusPage />} />
           <Route path="*" element={<NotFoundPage />} />

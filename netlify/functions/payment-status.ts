@@ -5,7 +5,8 @@ import {
   type PaymentErrorResponse,
   type PaymentStatusResponse,
 } from '../../src/lib/checkout';
-import { fetchTransactionStatus, json, midtransConfig, paymentState } from '../../server/midtrans';
+import { json } from '../../server/http';
+import { fetchTransactionStatus, midtransConfig, paymentState } from '../../server/midtrans';
 
 export default async function paymentStatus(request: Request): Promise<Response> {
   if (request.method !== 'GET') {

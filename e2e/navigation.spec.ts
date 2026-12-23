@@ -4,7 +4,9 @@ const SECTIONS = [
   { name: 'Collections', path: '/collections', h1: 'Collections' },
   { name: '3D Experience', path: '/3d', h1: '3D View: Whisper' },
   { name: 'Gallery', path: '/gallery', h1: 'Gallery' },
+  { name: 'Reviews', path: '/reviews', h1: 'Reviews' },
   { name: 'About', path: '/about', h1: 'About PerennialHaven' },
+  { name: 'Contact', path: '/contact', h1: 'Help & Contact' },
   { name: 'Home', path: '/', h1: 'PerennialHaven' },
 ];
 

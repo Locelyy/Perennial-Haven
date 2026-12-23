@@ -228,3 +228,26 @@ Berdasarkan arahan lanjutan pengguna, ditambahkan pembaruan berikut:
 - **Komponen:** ke-23 file `.css` komponen dan halaman dihapus. Semua style sekarang berupa utilitas di `className`.
 - **Verifikasi:** harness Playwright membandingkan screenshot full-page dan sekitar 100 computed property per elemen (termasuk hover) pada 7 rute × 4 lebar layar, plus menu mobile dan navbar saat di-scroll, terhadap baseline sebelum migrasi. Hasil akhir 0 piksel berbeda dan 0 style berbeda. Perbedaan yang tidak terlihat secara konstruksi dikecualikan secara eksplisit, misalnya border-style pada border 0px, layer shadow transparan, dan `start` ≡ `flex-start`.
 - **Perubahan perilaku yang disengaja:** di Tailwind v4, `hover:` hanya aktif pada perangkat dengan `@media (hover: hover)`, sehingga efek hover tidak lagi "menempel" setelah tap di layar sentuh.
+
+## 10. Ulasan, Help & Contact, dan Studio Admin
+
+Berdasarkan permintaan pemilik (Desember 2026): pengunjung dapat menulis dan membaca ulasan, ada halaman bantuan/kontak, dan tim dapat menghapus ulasan buruk.
+
+### 10.1 Halaman Baru
+- **`/reviews`** (`src/pages/ReviewsPage.tsx`): ringkasan rating (rata-rata dan jumlah per bintang), daftar ulasan terbaru per halaman 10 (`Show more reviews`), dan formulir ulasan (`src/components/reviews/`). Ulasan langsung tampil setelah dikirim.
+- **Beranda:** `src/components/home/ReviewsPreview.tsx` menampilkan tiga ulasan terbaru sebelum About, dan tidak tampil sama sekali selama belum ada ulasan atau bila gagal dimuat.
+- **`/contact`** (`src/pages/ContactPage.tsx`): pertanyaan umum (`<details>` native) yang disusun hanya dari fakta yang sudah ada di kode (produk berharga tetap dari `products.ts`, titik pick-up dari `studio.ts`, alur Midtrans dan halaman status pesanan), tautan Linktree, dan formulir pesan. `?order=PH-…` mengisi nomor pesanan; tautan *Contact us* di `/order/status` kini memakainya.
+- **`/studio`** (`src/pages/StudioAdminPage.tsx`, lazy-loaded): masuk dengan `STUDIO_ADMIN_PASSWORD`, tab *Messages* dan *Reviews* (navigasi tombol panah), urutan *Lowest rating first*, hapus dengan konfirmasi kedua, tombol balas email/WhatsApp. Halaman diberi `<meta name="robots" content="noindex, nofollow">` dan tidak ditautkan di menu.
+- Navbar dan footer mendapat item **Reviews** dan **Contact** (muat pada lebar 768px).
+
+### 10.2 Server
+- **Penyimpanan:** dependensi baru `@netlify/blobs`. `server/store.ts` menyimpan ulasan dan pesan masing-masing sebagai satu daftar JSON, ditulis dengan *conditional write* (`onlyIfMatch` ETag) dan dicoba ulang bila kalah balapan dengan instance lain, sehingga kiriman bersamaan tidak saling menimpa. Di dalam satu proses, penulisan juga diantrekan karena server Blobs lokal tidak memeriksa ETag secara atomik.
+- **Functions:** `reviews.ts` (`GET /api/reviews`), `submit-review.ts` (`POST /api/reviews/submit`), `contact.ts` (`POST /api/contact`), `studio-admin.ts` (`GET`/`DELETE /api/studio-admin`). Kedua endpoint tulis memakai `rateLimit` Netlify (5 per 3 menit per pengunjung). `json`/`readEnv`/`createId` pindah ke `server/http.ts`.
+- **Validasi bersama:** `src/lib/reviews.ts` dan `src/lib/contact.ts` dipakai browser dan server (pola yang sama dengan `checkout.ts`). Ulasan menolak tautan; kedua formulir punya *honeypot* (`HONEYPOT_FIELD`).
+- **Admin:** `server/admin.ts` membandingkan kata sandi (dikirim URI-encoded sebagai `Bearer`) dalam waktu konstan lewat SHA-256, dan menolak kata sandi di bawah 12 karakter.
+- **Dev:** plugin di `vite.config.ts` kini merutekan function berdasarkan `config.path`, meneruskan header `Authorization`, membaca variabel `STUDIO_*`, dan menjalankan Netlify Blobs lokal di `.netlify/blobs-serve/`.
+- **Komponen bersama:** `FormFieldError` (dipakai juga oleh checkout), `HoneypotField`, dan style `notice` di `src/styles/ui.ts`.
+
+### 10.3 Verifikasi
+- `e2e/feedback-api.spec.ts`: keempat function dijalankan terhadap server Netlify Blobs lokal sungguhan, termasuk 12 kiriman bersamaan dan uji balapan yang menyisipkan tulisan instance lain di antara baca dan tulis (gagal bila `onlyIfMatch` dihapus).
+- `e2e/reviews.spec.ts`, `e2e/contact.spec.ts`, `e2e/studio-admin.spec.ts`: alur browser dengan function dipalsukan, di desktop dan mobile. Halaman baru juga masuk `pages.spec.ts` (heading, judul, overflow, id unik, kontrol bernama) dan `navigation.spec.ts`.

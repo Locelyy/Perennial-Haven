@@ -33,8 +33,18 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link to="/reviews" className="inline-flex min-h-11 items-center text-sm text-ink no-underline decoration-auto transition-[color] hover:text-forest hover:underline">
+                Reviews
+              </Link>
+            </li>
+            <li>
               <Link to="/about" className="inline-flex min-h-11 items-center text-sm text-ink no-underline decoration-auto transition-[color] hover:text-forest hover:underline">
                 About
+              </Link>
+            </li>
+            <li>
+              <Link to="/contact" className="inline-flex min-h-11 items-center text-sm text-ink no-underline decoration-auto transition-[color] hover:text-forest hover:underline">
+                Contact
               </Link>
             </li>
           </ul>

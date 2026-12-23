@@ -6,6 +6,8 @@ Build the PerennialHaven website as a minimal, elegant flower catalogue with an 
 
 The website is a catalogue first. Its one commerce feature is the online payment the owners requested (December 2026): fixed-price items can be paid through Midtrans Snap and picked up at a studio point. It is not a full online store.
 
+The owners also requested (December 2026) customer reviews, a help desk contact page, and a way for the studio to delete bad reviews. See the README's reviews section.
+
 ## 2. Mandatory Reading Order
 
 Before implementation, read:
@@ -43,6 +45,9 @@ Allowed:
 
 Requested and implemented (December 2026):
 - Checkout and payment through Midtrans Snap for fixed-price items only (`/checkout/:slug`, pick-up only). Items priced "Mulai dari …" or on request keep the message-the-studio flow. See the README's payment section.
+- Studio reviews (`/reviews`): 1–5 stars, name and text, published at once; the latest three show on Home. Reviews are about the studio, not shown on product cards.
+- Help & Contact (`/contact`): common questions answered only from what the site already does, plus a contact form whose messages are kept for the studio.
+- Studio admin page (`/studio`, one password in `STUDIO_ADMIN_PASSWORD`): read contact messages and delete reviews or messages. It is the only admin surface; there are no user accounts.
 
 Not allowed unless explicitly requested:
 - Cart.
@@ -51,9 +56,9 @@ Not allowed unless explicitly requested:
 - Order placement.
 - Buy Now / Add to Cart.
 - Login/register.
-- Admin dashboard.
+- Admin dashboard beyond the `/studio` moderation page.
 - Inventory or stock management.
-- User reviews/ratings.
+- Ratings or reviews on product cards or product pages.
 - Unrequested customization builder.
 
 ## 5. Source of Truth

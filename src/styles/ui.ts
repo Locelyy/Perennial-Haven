@@ -32,3 +32,6 @@ export const pageHeader = {
   title: 'text-h1 text-forest',
   lead: 'mt-[0.9rem] max-w-[56ch] text-lead leading-[1.55] text-brown',
 } as const;
+
+// Inline status or error message in a form; pair it with role="status" or role="alert".
+export const notice = 'rounded-md border border-rule bg-sage-soft px-4 py-3 text-sm leading-[1.5] text-ink';

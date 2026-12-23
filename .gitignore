@@ -35,3 +35,6 @@ models-src/
 test-results/
 playwright-report/
 blob-report/
+
+# Local Netlify data, such as the dev server's Blobs store of reviews and messages
+.netlify/

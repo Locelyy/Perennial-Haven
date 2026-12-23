@@ -18,6 +18,7 @@ Website katalog digital interaktif untuk **PerennialHaven** yang menyajikan kole
   - [Perintah yang Tersedia](#perintah-yang-tersedia)
   - [Menambahkan Aset & Model 3D](#menambahkan-aset--model-3d)
   - [Pembayaran Online (Midtrans)](#pembayaran-online-midtrans)
+  - [Ulasan, Help & Contact, dan Studio Admin](#ulasan-help--contact-dan-studio-admin)
 - [Features](#features)
 - [Contributing](#contributing)
 
@@ -65,7 +66,7 @@ Website katalog digital interaktif untuk **PerennialHaven** yang menyajikan kole
 | `npm run typecheck` | Memeriksa tipe TypeScript (`tsc --noEmit`) tanpa menghasilkan output build |
 | `npm run build` | Menjalankan typecheck lalu mem-build aplikasi produksi ke folder `dist/` |
 | `npm run preview` | Menjalankan preview lokal dari hasil build `dist/` |
-| `npm run test:e2e` | Menjalankan tes end-to-end Playwright pada build produksi di Chrome headless (semua halaman, katalog, 3D viewer, checkout, dan fungsi pembayaran; Midtrans tidak pernah dihubungi). Jika Google Chrome tidak terpasang, jalankan `npx playwright install chromium` lalu `PLAYWRIGHT_CHANNEL=chromium npm run test:e2e` |
+| `npm run test:e2e` | Menjalankan tes end-to-end Playwright pada build produksi di Chrome headless (semua halaman, katalog, 3D viewer, checkout, ulasan, Help & Contact, Studio Admin, serta fungsi pembayaran dan ulasan; Midtrans tidak pernah dihubungi). Jika Google Chrome tidak terpasang, jalankan `npx playwright install chromium` lalu `PLAYWRIGHT_CHANNEL=chromium npm run test:e2e` |
 
 ### Menambahkan Aset & Model 3D
 
@@ -84,6 +85,22 @@ Harga selalu dihitung di server dari `src/data/products.ts`, bukan dari browser.
 3. **Netlify:** isi `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, dan `MIDTRANS_PRODUCTION` (`false` untuk sandbox, `true` untuk pembayaran nyata) di Site configuration → Environment variables, lalu deploy ulang. `netlify.toml` sudah mengatur perintah build, folder functions, dan fallback SPA. Functions hanya ikut ter-deploy lewat build Netlify yang terhubung ke Git atau lewat `netlify deploy`; mengunggah folder `dist` secara manual tidak menyertakannya.
 4. Pesanan yang sudah dibayar tampil di Dashboard Midtrans → Transactions: titik dan tanggal pick-up ada di *custom field 1*, catatan pembeli di *custom field 2*.
 
+### Ulasan, Help & Contact, dan Studio Admin
+
+- **Ulasan (`/reviews`):** pengunjung memberi rating 1–5 bintang, nama, dan ulasan. Ulasan langsung tampil di halaman Reviews, dan tiga ulasan terbaru muncul di beranda (bagian ini tersembunyi selama belum ada ulasan).
+- **Help & Contact (`/contact`):** pertanyaan umum yang disusun hanya dari alur yang sudah ada (cara memesan, pembayaran Midtrans, titik pick-up, halaman status pesanan), tautan Linktree, dan formulir pesan: nama, email atau nomor WhatsApp, topik, nomor pesanan (opsional), dan pesan. Tautan **Contact us** di halaman status pesanan mengisi nomor pesanan secara otomatis.
+- **Studio Admin (`/studio`):** halaman khusus tim, tidak ditautkan di menu dan tidak diindeks mesin pencari. Masuk dengan kata sandi admin untuk membaca pesan (tombol *Reply by email* / *Reply on WhatsApp* membuka balasan) dan menghapus ulasan atau pesan setelah konfirmasi. Pilih **Lowest rating first** untuk menemukan ulasan buruk dengan cepat. Kata sandi hanya disimpan di memori halaman, jadi memuat ulang atau menutup halaman sama dengan keluar.
+
+Pengaturan:
+
+1. **Penyimpanan:** ulasan dan pesan disimpan di Netlify Blobs (store `perennialhaven-feedback`), yang otomatis tersedia untuk Netlify Functions tanpa akun atau konfigurasi tambahan.
+2. **Kata sandi admin:** isi `STUDIO_ADMIN_PASSWORD` (minimal 12 karakter, gunakan frasa panjang yang hanya diketahui tim) di Site configuration → Environment variables, lalu deploy ulang. Tanpa variabel ini, halaman admin menolak semua akses.
+3. **Lokal:** isi `STUDIO_ADMIN_PASSWORD` di `.env.local`, lalu jalankan `npm run dev`. Server development menjalankan Netlify Blobs lokal dan menyimpan data di `.netlify/blobs-serve/` (diabaikan git); hapus folder itu untuk mengosongkan data.
+4. **Perlindungan spam:** Netlify membatasi setiap pengunjung maksimal 5 ulasan dan 5 pesan per 3 menit (aturan `rateLimit` di `config` function; paket Free mengizinkan 2 aturan per project, dan keduanya terpakai di sini). Ulasan publik tidak boleh berisi tautan, dan kedua formulir memiliki field tersembunyi (*honeypot*) yang diam-diam membuang kiriman bot.
+5. **Endpoint:** `GET /api/reviews`, `POST /api/reviews/submit`, `POST /api/contact`, serta `GET` dan `DELETE /api/studio-admin` (dengan kata sandi admin).
+
+Pesan Help & Contact tidak dikirim lewat email. Periksa halaman `/studio` secara berkala agar tidak ada pesan yang terlewat.
+
 ---
 
 ## Features
@@ -92,6 +109,9 @@ Harga selalu dihitung di server dari `src/data/products.ts`, bukan dari browser.
 - **Katalog Produk**
 - **3D Viewer Interaktif**
 - **Pembayaran Online (Midtrans)**
+- **Ulasan Pelanggan**
+- **Help & Contact**
+- **Studio Admin (moderasi ulasan & pesan)**
 - **Galeri & Tentang**
 - **Aksesibilitas**
 - **Efek Visual**

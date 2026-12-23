@@ -1,5 +1,6 @@
 // Server-only Midtrans client for the payment functions. The server key never leaves this side.
 import type { PaymentState } from '../src/lib/checkout';
+import { createId, readEnv } from './http';
 
 export interface MidtransConfig {
   serverKey: string;
@@ -14,11 +15,6 @@ const ENDPOINTS = {
 
 /** Netlify cuts functions off at 10 s; give up on Midtrans before that so the buyer gets a clear error. */
 const REQUEST_TIMEOUT_MS = 8000;
-
-function readEnv(name: string): string | undefined {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  return env?.[name]?.trim() || undefined;
-}
 
 /** Keys from MIDTRANS_SERVER_KEY, MIDTRANS_CLIENT_KEY and MIDTRANS_PRODUCTION; null until both keys are set. */
 export function midtransConfig(): MidtransConfig | null {
@@ -65,8 +61,7 @@ function parseJson(body: string): Record<string, unknown> | null {
 
 /** New order id such as PH-MJ5Z3K1A-1X9QF2: time-ordered, with a random part so it can't be guessed. */
 export function createOrderId(now = Date.now()): string {
-  const random = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();
-  return `PH-${now.toString(36).toUpperCase()}-${random}`;
+  return createId('PH', now);
 }
 
 export interface SnapTransaction {
@@ -152,12 +147,4 @@ export function paymentState({ transactionStatus, fraudStatus }: TransactionStat
       // "pending", "authorize" and any status Midtrans adds later: don't claim it is paid or failed.
       return 'pending';
   }
-}
-
-/** JSON response that is never cached. */
-export function json(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extraHeaders },
-  });
 }

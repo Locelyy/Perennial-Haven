@@ -4,6 +4,7 @@ import { IntroductionSection } from '../components/home/IntroductionSection';
 import { FeaturedCollections } from '../components/home/FeaturedCollections';
 import { GalleryPreview } from '../components/home/GalleryPreview';
 import { AboutPreview } from '../components/home/AboutPreview';
+import { ReviewsPreview } from '../components/home/ReviewsPreview';
 import { RevealSection } from '../components/common/RevealSection';
 
 export function HomePage() {
@@ -22,6 +23,9 @@ export function HomePage() {
       </RevealSection>
       <RevealSection>
         <GalleryPreview />
+      </RevealSection>
+      <RevealSection>
+        <ReviewsPreview />
       </RevealSection>
       <RevealSection>
         <AboutPreview />

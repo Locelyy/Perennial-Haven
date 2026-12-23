@@ -12,6 +12,7 @@
     "optimize:models": "sh scripts/optimize-models.sh"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0",

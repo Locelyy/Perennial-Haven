@@ -8,7 +8,8 @@ import {
   type CreatePaymentResponse,
   type PaymentErrorResponse,
 } from '../../src/lib/checkout';
-import { createOrderId, createSnapToken, json, midtransConfig } from '../../server/midtrans';
+import { json } from '../../server/http';
+import { createOrderId, createSnapToken, midtransConfig } from '../../server/midtrans';
 
 const fail = (error: PaymentErrorResponse, status: number, headers?: Record<string, string>) =>
   json(error, status, headers);

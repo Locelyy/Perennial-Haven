@@ -22,6 +22,7 @@ import {
   rememberOrder,
   startPayment,
 } from '../lib/payment';
+import { FormFieldError } from '../components/common/FormFieldError';
 import { OrderNowLink } from '../components/common/OrderNowLink';
 import { button, containerNarrow, field, pageHeader, textLink } from '../styles/ui';
 
@@ -52,19 +53,7 @@ function describe(name: OrderField, errors: OrderErrors, hasHint = false) {
 }
 
 function FieldError({ name, errors }: { name: OrderField; errors: OrderErrors }) {
-  const message = errors[name];
-  if (!message) {
-    return null;
-  }
-  return (
-    <p id={errorId(name)} className={field.error}>
-      <svg viewBox="0 0 16 16" className="mt-[0.2rem] size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-        <circle cx="8" cy="8" r="6.75" />
-        <path d="M8 4.5v4.25M8 11.1v.4" strokeLinecap="round" />
-      </svg>
-      {message}
-    </p>
-  );
+  return <FormFieldError id={errorId(name)} message={errors[name]} />;
 }
 
 const pageSection = 'pt-[calc(var(--spacing-nav)+clamp(1.75rem,3.5vw,2.75rem))] pb-section-lg';

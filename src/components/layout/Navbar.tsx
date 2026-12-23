@@ -13,7 +13,9 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/collections', label: 'Collections' },
   { to: '/3d', label: '3D Experience' },
   { to: '/gallery', label: 'Gallery' },
+  { to: '/reviews', label: 'Reviews' },
   { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
 ];
 
 export function Navbar() {

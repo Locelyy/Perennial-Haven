@@ -10,6 +10,7 @@ PerennialHaven
 │   ├── Featured Collections
 │   ├── 3D Experience Highlight
 │   ├── Gallery Preview
+│   ├── Reviews Preview (3 ulasan terbaru, hanya jika ada ulasan)
 │   ├── About Preview
 │   └── Footer
 │
@@ -31,7 +32,18 @@ PerennialHaven
 │
 ├── Gallery (/gallery)
 │
-└── About (/about)
+├── Reviews (/reviews)
+│   ├── Ringkasan rating
+│   ├── Daftar ulasan
+│   └── Formulir ulasan
+│
+├── About (/about)
+│
+├── Help & Contact (/contact)
+│   ├── Pertanyaan umum
+│   └── Formulir pesan
+│
+└── Studio Admin (/studio, tidak ada di navbar)
 ```
 
 Rute dapat disesuaikan dengan struktur repository. Jika project menggunakan single-page sections, tidak wajib membuat seluruh rute terpisah. Prioritaskan pengalaman yang sederhana.
@@ -43,7 +55,9 @@ Item navigasi:
 - Collections
 - 3D Experience
 - Gallery
+- Reviews
 - About
+- Contact
 
 Brand/logo area:
 - Nama brand tetap `PerennialHaven` sebagai data/identitas.
